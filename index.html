@@ -51,6 +51,6 @@ let t=Math.max(30,b+kc+lab+x+supplementEtage);
 
 $('total').textContent=eur(t);
 $('details').textContent='Transport : '+eur(b)+' | Distance : '+eur(kc)+' | Main-d’œuvre : '+eur(lab)+' | Suppléments : '+eur(x)+' | Étages : '+eur(supplementEtage);
-} ['volume','km','people','hours','extra','objets','etages','ascenseur'].forEach(id=>$(id).addEventListener('input',calc));function resetForm(){['client','phone','from','to','one','notes'].forEach(id=>$(id).value='');$('volume').value='0';$('km').value='20';$('people').value='0';$('hours').value='0';$('extra').value='0';$('date').value=new Date().toISOString().slice(0,10);$('duration').textContent='Le temps de trajet s’affichera après calcul.';status('routeStatus','Saisis les deux adresses.');calc()}
+['volume','km','people','hours','extra','objets','etages','ascenseur','attente'].forEach(id=>$(id).addEventListener('input',calc));function resetForm(){['client','phone','from','to','one','notes'].forEach(id=>$(id).value='');$('volume').value='0';$('km').value='20';$('people').value='0';$('hours').value='0';$('extra').value='0';$('attente').value='0';$('date').value=new Date().toISOString().slice(0,10);$('duration').textContent='Le temps de trajet s’affichera après calcul.';status('routeStatus','Saisis les deux adresses.');calc()}
 $('date').value=new Date().toISOString().slice(0,10);if(localStorage.getItem('vr_ors_key'))status('apiStatus','Une clé API est enregistrée sur cette tablette.','ok');calc();
 </script></body></html>
