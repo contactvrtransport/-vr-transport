@@ -28,8 +28,8 @@ function eur(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximum
 function calc(){
 let nbObj=Math.max(0,+$('objets').value||0);
 let etages=Math.max(0,+$('etages').value||0);
-let tarifEtage=nbObj<=1?5:nbObj<=3?10:nbObj<=6?20:0;
-let supplementEtage=etages*tarifEtage*($('ascenseur').value==='oui'?0.5:1);
+let supplementObjets=nbObj===0?0:nbObj<=3?5:nbObj<=6?10:nbObj<=12?20:0;
+let supplementEtage=etages*( $('ascenseur').value==='oui'?2.5:5);
 
 let b=+$('volume').value;
 let k=Math.max(0,+$('km').value||0);
@@ -47,7 +47,7 @@ let rate=k<=30?0.9:k<=100?0.8:0.7;
 let ek=Math.max(0,k-20);
 let kc=ek*rate;
 let lab=(p===1?25:p===2?40:0)*h;
-let t=Math.max(30,b+kc+lab+x+supplementEtage);
+let t=Math.max(30,b+kc+lab+x+supplementObjets+supplementEtage);
 
 $('total').textContent=eur(t);
 $('details').textContent='Transport : '+eur(b)+' | Distance : '+eur(kc)+' | Main-d’œuvre : '+eur(lab)+' | Suppléments : '+eur(x)+' | Étages : '+eur(supplementEtage);
