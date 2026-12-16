@@ -17,7 +17,7 @@
 <option value="oui">Avec ascenseur</option>
 </select><label>Supplément (€)</label><input id="extra" type="number" min="0" value="0"><label>Observations</label><textarea id="notes" placeholder="Manutention, étage, attente…"></textarea></section>
 <section class="card total"><b>ESTIMATION DU DEVIS</b><div class="amount" id="total">— €</div><div class="breakdown" id="details">Choisis un volume.</div></section>
-<section class="card"><button class="primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button class="secondary" onclick="resetForm()">Nouveau devis</button><p class="hint">Kilomètres au-delà de 20 km A/R : 0,90 €/km jusqu'à 30 km au total ; 0,80 €/km de 31 à 100 km ; 0,70 €/km au-delà. Minimum 30 €.</p></section></main>
+<section class="card"><button class="primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button class="secondary" onclick="resetForm()">Nouveau devis</button><p class="hint">Kilomètres au-delà de 20 km A/R : 0,90 €/km de 21 à 30 km ; 0,80 €/km de 31 à 100 km ; 0,70 €/km au-delà de 100 km. Tarification progressive. Minimum 30 €.</p></section></main>
 
 <script>
 const $ = id => document.getElementById(id);
