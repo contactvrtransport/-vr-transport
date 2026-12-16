@@ -156,12 +156,8 @@ function calc() {
   if (!b) {
     $('total').textContent = '— €';
     $('details').textContent = 'Choisis un volume.';
-    return;
-  }if (nbObj > 12) {
-  $('total').textContent = 'SUR DEVIS';
-  $('details').textContent = 'Plus de 12 objets à monter : devis personnalisé.';
-  return;
-}
+    return;  }
+  
 
  
 let tranche1 = Math.min(Math.max(k - 20, 0), 10) * 0.90;
