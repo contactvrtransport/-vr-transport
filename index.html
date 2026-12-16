@@ -138,10 +138,10 @@ function calc() {
   let etages = Math.max(0, +$('etages').value || 0);
 
   let supplementObjets =
-    nbObj === 0 ? 0 :
-    nbObj <= 3 ? 5 :
-    nbObj <= 6 ? 10 :
-    nbObj <= 12 ? 20 : 0;
+  nbObj === 0 ? 0 :
+  nbObj <= 3 ? 5 :
+  nbObj <= 6 ? 10 :
+  nbObj <= 12 ? 20 : 'SUR DEVIS';
 
   let supplementEtage =
     etages * ($('ascenseur').value === 'oui' ? 2.5 : 5);
