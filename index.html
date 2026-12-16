@@ -8,8 +8,7 @@
 <section class="card"><h2>2. Tarif transport</h2><label>Volume</label><select id="volume"><option value="0">Choisir</option><option value="60">Jusqu'à 2 m³ – 60 €</option><option value="80">Plus de 2 à 4 m³ – 80 €</option><option value="110">Plus de 4 à 6 m³ – 110 €</option><option value="150">Plus de 6 à 9 m³ – 150 €</option><option value="190">Plus de 9 à 11,5 m³ – 190 €</option></select><small>20 km aller-retour inclus. Barème provisoire à ajuster.</small></section>
 <section class="card"><h2>3. Main-d'œuvre et suppléments</h2><div class="grid"><div><label>Équipe</label><select id="people"><option value="0">Aucune</option><option value="1">1 personne – 25 €/h</option><option value="2">2 personnes – 40 €/h</option></select></div><div><label>Durée (heures)</label><input id="hours" type="number" min="0" step=".5" value="0"></div></div> <label>Nombre d'objets à monter</label>
 <input id="objets" type="number" min="0" value="0">
-
-r<label>Nombre d'étages</label>
+<label>Nombre d'étages</label>
 <input id="etages" type="number" min="0" value="0">
 
 <label>Ascenseur</label>
@@ -19,57 +18,217 @@ r<label>Nombre d'étages</label>
 </select><label>Supplément (€)</label><input id="extra" type="number" min="0" value="0"><label>Observations</label><textarea id="notes" placeholder="Manutention, étage, attente…"></textarea></section>
 <section class="card total"><b>ESTIMATION DU DEVIS</b><div class="amount" id="total">— €</div><div class="breakdown" id="details">Choisis un volume.</div></section>
 <section class="card"><button class="primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button class="secondary" onclick="resetForm()">Nouveau devis</button><p class="hint">Kilomètres au-delà de 20 km A/R : 0,90 €/km jusqu'à 30 km au total ; 0,80 €/km de 31 à 100 km ; 0,70 €/km au-delà. Minimum 30 €.</p></section></main>
+
 <script>
-const $=id=>document.getElementById(id);function status(id,t,c=''){ $(id).textContent=t;$(id).className='status '+c}
-function saveKey(){
- let k=$('key').value.trim();
- if(!k){
-  status('apiStatus','Clé vide.','err');
-  return;
- }
- try{
-  localStorage.setItem('vr_ors_key',k);
-  status('apiStatus','Clé enregistrée sur cette tablette.','ok');
- }catch(e){
-  status('apiStatus','Erreur de stockage : '+e.message,'err');
- }
-}
- async function geo(q,k){let u='https://api.heigit.org/pelias/v1/search?'+new URLSearchParams({text:q,size:'1'});let r=await fetch(u,{headers:{Authorization:k}});if(!r.ok)throw Error('Erreur recherche adresse (HTTP '+r.status+'). Vérifie la clé et le service Geocoding.');let j=await r.json();if(!j.features?.length)throw Error('Adresse introuvable : '+q);return j.features[0].geometry.coordinates}
-async function routeCalc(){let k=localStorage.getItem('vr_ors_key'),a=$('from').value.trim(),b=$('to').value.trim();if(!k){status('routeStatus','Enregistre d’abord ta clé API.','err');return}if(!a||!b){status('routeStatus','Renseigne les deux adresses.','err');return}status('routeStatus','Recherche des adresses et calcul du trajet…');try{let [x,y]=await Promise.all([geo(a,k),geo(b,k)]);let r=await fetch('https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',{method:'POST',headers:{Authorization:k,'Content-Type':'application/json'},body:JSON.stringify({coordinates:[x,y]})});if(!r.ok)throw Error('Erreur itinéraire HTTP '+r.status+'. Vérifie que Directions est autorisé pour ta clé.');let j=await r.json(),s=j.features[0].properties.summary,km=s.distance/1000;$('one').value=km.toFixed(1);$('km').value=(km*2).toFixed(1);let m=Math.round(s.duration/60);$('duration').textContent='Temps aller estimé : '+(Math.floor(m/60)?Math.floor(m/60)+' h ':'')+(m%60)+' min, hors trafic en temps réel.';status('routeStatus',km.toFixed(1)+' km à l’aller, '+(km*2).toFixed(1)+' km aller-retour.','ok');calc()}catch(e){status('routeStatus',e.message,'err')}}
-function eur(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
-function calc(){
-let nbObj=Math.max(0,+$('objets').value||0);
-let etages=Math.max(0,+$('etages').value||0);
-let supplementObjets=nbObj===0?0:nbObj<=3?5:nbObj<=6?10:nbObj<=12?20:0;
-let supplementEtage=etages*( $('ascenseur').value==='oui'?2.5:5);
+const $ = id => document.getElementById(id);
 
-let b=+$('volume').value;
-let k=Math.max(0,+$('km').value||0);
-let p=+$('people').value;
-let h=Math.max(0,+$('hours').value||0);
-let x=Math.max(0,+$('extra').value||0);
-
-if(!b){
-$('total').textContent='— €';
-$('details').textContent='Choisis un volume.';
-return;
+function status(id, t, c = '') {
+  $(id).textContent = t;
+  $(id).className = 'status ' + c;
 }
 
-let rate=k<=30?0.9:k<=100?0.8:0.7;
-let ek=Math.max(0,k-20);
-let kc=ek*rate;
-let lab=(p===1?25:p===2?40:0)*h;
-let t=Math.max(30,b+kc+lab+x+supplementObjets+supplementEtage);
+// ENREGISTREMENT DE LA CLE API
+function saveKey() {
+  let k = $('key').value.trim();
 
-$('total').textContent=eur(t);
-$('details').textContent='Transport : '+eur(b)+' | Distance : '+eur(kc)+' | Main-d’œuvre : '+eur(lab)+' | Suppléments : '+eur(x)+' | Étages : '+eur(supplementEtage);
-['volume','km','people','hours','extra','objets','etages','ascenseur','attente'].forEach(id=>$(id).addEventListener('input',calc));function resetForm(){['client','phone','from','to','one','notes'].forEach(id=>$(id).value='');$('volume').value='0';$('km').value='20';$('people').value='0';$('hours').value='0';$('extra').value='0';$('attente').value='0';$('date').value=new Date().toISOString().slice(0,10);$('duration').textContent='Le temps de trajet s’affichera après calcul.';status('routeStatus','Saisis les deux adresses.');calc()}
-const cleSauvee=localStorage.getItem('vr_ors_key')||'';
-if(cleSauvee) $('key').value=cleSauvee;
+  if (!k) {
+    status('apiStatus', 'Colle ta clé API avant de valider.', 'err');
+    return;
+  }
 
-$('key').addEventListener('change',()=>{
- const cle=$('key').value.trim();
- if(cle) localStorage.setItem('vr_ors_key',cle);
- else localStorage.removeItem('vr_ors_key');
-}); $('date').value=new Date().toISOString().slice(0,10);if(localStorage.getItem('vr_ors_key'))status('apiStatus','Une clé API est enregistrée sur cette tablette.','ok');calc();
-</script></body></html>
+  try {
+    localStorage.setItem('vr_ors_key', k);
+    if (localStorage.getItem('vr_ors_key') === k) {
+      status('apiStatus', 'Clé enregistrée sur cette tablette.', 'ok');
+    } else {
+      status('apiStatus', 'Erreur : clé non conservée.', 'err');
+    }
+  } catch (e) {
+    status('apiStatus', 'Erreur de stockage : ' + e.message, 'err');
+  }
+}
+
+// RECHERCHE DES ADRESSES
+async function geo(q, k) {
+  let u = 'https://api.heigit.org/pelias/v1/search?' +
+    new URLSearchParams({text:q, size:'1'});
+
+  let r = await fetch(u, {headers:{Authorization:k}});
+
+  if (!r.ok) throw Error('Erreur recherche adresse HTTP ' + r.status);
+
+  let j = await r.json();
+
+  if (!j.features?.length) throw Error('Adresse introuvable : ' + q);
+
+  return j.features[0].geometry.coordinates;
+}
+
+// CALCUL DU TRAJET
+async function routeCalc() {
+  let k = localStorage.getItem('vr_ors_key');
+  let a = $('from').value.trim();
+  let b = $('to').value.trim();
+
+  if (!k) {
+    status('routeStatus', 'Enregistre d’abord ta clé API.', 'err');
+    return;
+  }
+
+  if (!a || !b) {
+    status('routeStatus', 'Renseigne les deux adresses.', 'err');
+    return;
+  }
+
+  status('routeStatus', 'Recherche des adresses et calcul du trajet…');
+
+  try {
+    let [x, y] = await Promise.all([geo(a,k), geo(b,k)]);
+
+    let r = await fetch(
+      'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+      {
+        method:'POST',
+        headers:{
+          Authorization:k,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify({coordinates:[x,y]})
+      }
+    );
+
+    if (!r.ok) throw Error('Erreur itinéraire HTTP ' + r.status);
+
+    let j = await r.json();
+    let s = j.features[0].properties.summary;
+    let km = s.distance / 1000;
+
+    $('one').value = km.toFixed(1);
+    $('km').value = (km * 2).toFixed(1);
+
+    let m = Math.round(s.duration / 60);
+
+    $('duration').textContent =
+      'Temps aller estimé : ' +
+      (Math.floor(m/60) ? Math.floor(m/60)+' h ' : '') +
+      (m%60) + ' min, hors trafic en temps réel.';
+
+    status('routeStatus',
+      km.toFixed(1) + ' km à l’aller, ' +
+      (km*2).toFixed(1) + ' km aller-retour.', 'ok');
+
+    calc();
+
+  } catch(e) {
+    status('routeStatus', e.message, 'err');
+  }
+}
+
+// AFFICHAGE DES PRIX
+function eur(n) {
+  return n.toLocaleString('fr-FR', {
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  }) + ' €';
+}
+
+// CALCULATEUR DE DEVIS
+function calc() {
+  let nbObj = Math.max(0, +$('objets').value || 0);
+  let etages = Math.max(0, +$('etages').value || 0);
+
+  let supplementObjets =
+    nbObj === 0 ? 0 :
+    nbObj <= 3 ? 5 :
+    nbObj <= 6 ? 10 :
+    nbObj <= 12 ? 20 : 0;
+
+  let supplementEtage =
+    etages * ($('ascenseur').value === 'oui' ? 2.5 : 5);
+
+  let b = +$('volume').value;
+  let k = Math.max(0, +$('km').value || 0);
+  let p = +$('people').value;
+  let h = Math.max(0, +$('hours').value || 0);
+  let x = Math.max(0, +$('extra').value || 0);
+
+  if (!b) {
+    $('total').textContent = '— €';
+    $('details').textContent = 'Choisis un volume.';
+    return;
+  }
+
+  let rate = k <= 30 ? 0.9 : k <= 100 ? 0.8 : 0.7;
+  let ek = Math.max(0, k - 20);
+  let kc = ek * rate;
+  let lab = (p === 1 ? 25 : p === 2 ? 40 : 0) * h;
+
+  let t = Math.max(
+    30,
+    b + kc + lab + x + supplementObjets + supplementEtage
+  );
+
+  $('total').textContent = eur(t);
+
+  $('details').textContent =
+    'Transport : ' + eur(b) +
+    ' | Distance : ' + eur(kc) +
+    ' | Main-d’œuvre : ' + eur(lab) +
+    ' | Supplément libre : ' + eur(x) +
+    ' | Objets : ' + eur(supplementObjets) +
+    ' | Étages : ' + eur(supplementEtage);
+}
+
+// NOUVEAU DEVIS
+function resetForm() {
+  ['client','phone','from','to','one','notes'].forEach(id => {
+    $(id).value = '';
+  });
+
+  $('volume').value = '0';
+  $('km').value = '20';
+  $('people').value = '0';
+  $('hours').value = '0';
+  $('extra').value = '0';
+  $('objets').value = '0';
+  $('etages').value = '0';
+  $('ascenseur').value = 'non';
+
+  $('date').value = new Date().toISOString().slice(0,10);
+  $('duration').textContent = 'Le temps de trajet s’affichera après calcul.';
+
+  status('routeStatus', 'Saisis les deux adresses.');
+  calc();
+}
+
+// INITIALISATION
+document.addEventListener('DOMContentLoaded', () => {
+
+  // RESTAURATION DE LA CLE
+  try {
+    const cleSauvee = localStorage.getItem('vr_ors_key') || '';
+
+    if (cleSauvee) {
+      $('key').value = cleSauvee;
+      status('apiStatus', 'Une clé API est enregistrée sur cette tablette.', 'ok');
+    }
+  } catch(e) {
+    status('apiStatus', 'Erreur de lecture : ' + e.message, 'err');
+  }
+
+  // RECALCUL AUTOMATIQUE
+  [
+    'volume','km','people','hours','extra',
+    'objets','etages','ascenseur'
+  ].forEach(id => {
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });
+  $('date').value = new Date().toISOString().slice(0,10);
+
+  calc();
+});
+</script>
+</body>
+</html>
+
