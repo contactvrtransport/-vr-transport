@@ -137,11 +137,12 @@ function calc() {
   let nbObj = Math.max(0, +$('objets').value || 0);
   let etages = Math.max(0, +$('etages').value || 0);
 
-  let supplementObjets =
+ let supplementObjets =
   nbObj === 0 ? 0 :
   nbObj <= 3 ? 5 :
   nbObj <= 6 ? 10 :
-  nbObj <= 12 ? 20 : 'SUR DEVIS';
+  nbObj <= 12 ? 20 :
+  20 + (nbObj - 12) * 5;
 
   let supplementEtage =
     etages * ($('ascenseur').value === 'oui' ? 2.5 : 5);
