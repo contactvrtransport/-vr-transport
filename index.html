@@ -158,9 +158,12 @@ function calc() {
     return;
   }
 
-  let rate = k <= 30 ? 0.9 : k <= 100 ? 0.8 : 0.7;
-  let ek = Math.max(0, k - 20);
-  let kc = ek * rate;
+ 
+let tranche1 = Math.min(Math.max(k - 20, 0), 10) * 0.90;
+let tranche2 = Math.min(Math.max(k - 30, 0), 70) * 0.80;
+let tranche3 = Math.max(k - 100, 0) * 0.70;
+let kc = tranche1 + tranche2 + tranche3;
+
   let lab = (p === 1 ? 25 : p === 2 ? 40 : 0) * h;
 
   let t = Math.max(
