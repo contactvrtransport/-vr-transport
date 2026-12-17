@@ -67,7 +67,8 @@ async function geo(q, k) {
 // CALCUL DU TRAJET
 async function routeCalc() {
   let k = localStorage.getItem('vr_ors_key');
-  let a = $('from').value.trim();
+  let a = ADRESSE_DEPOT;
+$('from').value = ADRESSE_DEPOT;
   let b = $('to').value.trim();
 
   if (!k) {
@@ -131,7 +132,7 @@ function eur(n) {
     maximumFractionDigits:2
   }) + ' €';
 }
-
+const ADRESSE_DEPOT = "12 rue de l'Égalité, 60550 Verneuil-en-Halatte, France";
 // CALCULATEUR DE DEVIS
 function calc() {
   let nbObj = Math.max(0, +$('objets').value || 0);
@@ -199,6 +200,7 @@ function resetForm() {
   $('ascenseur').value = 'non';
 
   $('date').value = new Date().toISOString().slice(0,10);
+  $('from').value = ADRESSE_DEPOT;
   $('duration').textContent = 'Le temps de trajet s’affichera après calcul.';
 
   status('routeStatus', 'Saisis les deux adresses.');
@@ -229,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $(id).addEventListener('change', calc);
   });
   $('date').value = new Date().toISOString().slice(0,10);
-
+$('from').value = ADRESSE_DEPOT;
   calc();
 });
 </script>
