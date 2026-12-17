@@ -4,7 +4,15 @@
 </style></head><body>
 <header><div class="logo">VR <span>TRANSPORT</span></div><p>Transport & livraison – Calculateur de devis</p><p class="phone"><b>06 36 43 85 81</b></p><p>Contact.vrtransport@gmail.com</p></header><main>
 <section class="card no-print" id="apiCard"><h2>Connexion OpenRouteService</h2><label>Clé API personnelle</label><input id="key" type="password" placeholder="Colle ta clé API ici"><small>La clé est enregistrée dans le navigateur de cette tablette. Ne partage pas un fichier contenant ta clé.</small><button class="primary" onclick="saveKey()">Enregistrer la clé</button><div id="apiStatus" class="status">Clé non renseignée.</div></section>
-<section class="card"><h2>1. Client et trajet</h2><label>Nom du client / société</label><input id="client" placeholder="Nom du client"><div class="grid"><div><label>Téléphone client</label><input id="phone" placeholder="Téléphone"></div><div><label>Date</label><input id="date" type="date"></div></div><label>Adresse de départ</label><input id="from" placeholder="Adresse, code postal, ville"><label>Adresse d'arrivée</label><input id="to" placeholder="Adresse, code postal, ville"><button class="primary no-print" onclick="routeCalc()">Calculer l'aller-retour</button><div id="routeStatus" class="status">Saisis les deux adresses.</div><div class="grid"><div><label>Distance aller (km)</label><input id="one" type="number" step=".1" placeholder="Auto"></div><div><label>Distance aller-retour (km)</label><input id="km" type="number" step=".1" value="20"></div></div><small id="duration">Le temps de trajet s'affichera après calcul.</small></section>
+<section class="card"><h2>1. Client et trajet</h2><label>Nom du client / société</label><input id="client" placeholder="Nom du client"><div class="grid"><div><label>Téléphone client</label><input id="phone" placeholder="Téléphone"></div><div><label>Date</label><input id="date" type="date"></div></div><label>Adresse de départ</label><input id="from" placeholder="Adresse, code postal, ville"><label>Adresse d'arrivée</label><input id="to" placeholder="Adresse, code postal, ville"> <label>Arrêts intermédiaires</label>
+<div id="stops"></div>
+<button class="secondary no-print" onclick="addStop()">+ Ajouter un arrêt</button>
+
+<label>Fin du trajet</label>
+<select id="returnMode">
+  <option value="return">Retour au dépôt</option>
+  <option value="no-return">Sans retour au dépôt</option>
+</select><button class="primary no-print" onclick="routeCalc()">Calculer l'aller-retour</button><div id="routeStatus" class="status">Saisis les deux adresses.</div><div class="grid"><div><label>Distance aller (km)</label><input id="one" type="number" step=".1" placeholder="Auto"></div><div><label>Distance aller-retour (km)</label><input id="km" type="number" step=".1" value="20"></div></div><small id="duration">Le temps de trajet s'affichera après calcul.</small></section>
 <section class="card"><h2>2. Tarif transport</h2><label>Volume</label><select id="volume"><option value="0">Choisir</option><option value="60">Jusqu'à 2 m³ – 60 €</option><option value="80">Plus de 2 à 4 m³ – 80 €</option><option value="110">Plus de 4 à 6 m³ – 110 €</option><option value="150">Plus de 6 à 9 m³ – 150 €</option><option value="190">Plus de 9 à 11,5 m³ – 190 €</option></select><small>20 km aller-retour inclus. Barème provisoire à ajuster.</small></section>
 <section class="card"><h2>3. Main-d'œuvre et suppléments</h2><div class="grid"><div><label>Équipe</label><select id="people"><option value="0">Aucune</option><option value="1">1 personne – 25 €/h</option><option value="2">2 personnes – 40 €/h</option></select></div><div><label>Durée (heures)</label><input id="hours" type="number" min="0" step=".5" value="0"></div></div> <label>Nombre d'objets à monter</label>
 <input id="objets" type="number" min="0" value="0">
@@ -63,60 +71,95 @@ async function geo(q, k) {
 
   return j.features[0].geometry.coordinates;
 }
-
+// AJOUT D'UN ARRÊT INTERMÉDIAIRE
+function addStop() {
+  const div = document.createElement('div');
+  div.innerHTML = `
+    <input type="text" class="stopAddress"
+      placeholder="Adresse de l'arrêt intermédiaire"
+      style="margin-top:8px">
+  `;
+  $('stops').appendChild(div);
+}
 // CALCUL DU TRAJET
+
 async function routeCalc() {
   let k = localStorage.getItem('vr_ors_key');
-  let a = ADRESSE_DEPOT;
-$('from').value = ADRESSE_DEPOT;
   let b = $('to').value.trim();
+
+  let stops = [...document.querySelectorAll('.stopAddress')]
+    .map(el => el.value.trim());
 
   if (!k) {
     status('routeStatus', 'Enregistre d’abord ta clé API.', 'err');
     return;
   }
 
-  if (!a || !b) {
-    status('routeStatus', 'Renseigne les deux adresses.', 'err');
+  if (!b) {
+    status('routeStatus', 'Renseigne l’adresse d’arrivée.', 'err');
     return;
   }
 
-  status('routeStatus', 'Recherche des adresses et calcul du trajet…');
+  if (stops.some(s => !s)) {
+    status('routeStatus', 'Renseigne ou supprime chaque arrêt ajouté.', 'err');
+    return;
+  }
+
+  $('from').value = ADRESSE_DEPOT;
+  status('routeStatus', 'Calcul du trajet avec les arrêts…');
 
   try {
-    let [x, y] = await Promise.all([geo(a,k), geo(b,k)]);
+    let addresses = [ADRESSE_DEPOT, ...stops, b];
 
-    let r = await fetch(
-      'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
-      {
-        method:'POST',
-        headers:{
-          Authorization:k,
-          'Content-Type':'application/json'
-        },
-        body:JSON.stringify({coordinates:[x,y]})
-      }
+    let coords = await Promise.all(
+      addresses.map(addr => geo(addr, k))
     );
 
-    if (!r.ok) throw Error('Erreur itinéraire HTTP ' + r.status);
+    async function getRoute(points) {
+      let r = await fetch(
+        'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: k,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({coordinates: points})
+        }
+      );
 
-    let j = await r.json();
-    let s = j.features[0].properties.summary;
-    let km = s.distance / 1000;
+      if (!r.ok) throw Error('Erreur itinéraire HTTP ' + r.status);
 
-    $('one').value = km.toFixed(1);
-    $('km').value = (km * 2).toFixed(1);
+      let j = await r.json();
+      return j.features[0].properties.summary;
+    }
 
-    let m = Math.round(s.duration / 60);
+    let aller = await getRoute(coords);
+    let total = aller;
+
+    if ($('returnMode').value === 'return') {
+      total = await getRoute([...coords, coords[0]]);
+    }
+
+    let kmAller = aller.distance / 1000;
+    let kmTotal = total.distance / 1000;
+
+    $('one').value = kmAller.toFixed(1);
+    $('km').value = kmTotal.toFixed(1);
+
+    let m = Math.round(total.duration / 60);
 
     $('duration').textContent =
-      'Temps aller estimé : ' +
-      (Math.floor(m/60) ? Math.floor(m/60)+' h ' : '') +
-      (m%60) + ' min, hors trafic en temps réel.';
+      'Temps total estimé : ' +
+      (Math.floor(m / 60) ? Math.floor(m / 60) + ' h ' : '') +
+      (m % 60) + ' min, hors trafic en temps réel.';
 
-    status('routeStatus',
-      km.toFixed(1) + ' km à l’aller, ' +
-      (km*2).toFixed(1) + ' km aller-retour.', 'ok');
+    status(
+      'routeStatus',
+      kmAller.toFixed(1) + ' km à l’aller, ' +
+      kmTotal.toFixed(1) + ' km au total.',
+      'ok'
+    );
 
     calc();
 
@@ -124,6 +167,8 @@ $('from').value = ADRESSE_DEPOT;
     status('routeStatus', e.message, 'err');
   }
 }
+
+  
 
 // AFFICHAGE DES PRIX
 function eur(n) {
@@ -189,7 +234,8 @@ function resetForm() {
   ['client','phone','from','to','one','notes'].forEach(id => {
     $(id).value = '';
   });
-
+$('stops').innerHTML = '';
+$('returnMode').value = 'return';
   $('volume').value = '0';
   $('km').value = '20';
   $('people').value = '0';
