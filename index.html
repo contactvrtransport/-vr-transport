@@ -15,7 +15,31 @@
 <select id="returnMode">
   <option value="return">Retour au dépôt</option>
   <option value="no-return">Sans retour au dépôt</option>
-</select><button class="primary no-print" onclick="routeCalc()">Calculer l'aller-retour</button><div id="routeStatus" class="status">Saisis les deux adresses.</div><div class="grid"><div><label>Distance aller (km)</label><input id="one" type="number" step=".1" placeholder="Auto"></div><div><label>Distance aller-retour (km)</label><input id="km" type="number" step=".1" value="20"></div></div><small id="duration">Le temps de trajet s'affichera après calcul.</small></section>
+</select><button class="primary no-print" onclick="routeCalc()">Calculer l'aller-retour</button><div id="routeStatus" class="status">Saisis les deux adresses.</div><div class="grid"><div><label>Distance aller (km)</label><input id="one" type="number" step=".1" placeholder="Auto"></div><div><label>Distance aller-retour (km)</label><input id="km" type="number" step=".1" value="20"></div></div>
+<small id="duration">Le temps de trajet s'affichera après calcul.</small>
+
+<h2>Horaires et temps de mission</h2>
+
+<div class="grid">
+  <div>
+    <label>Heure de départ prévue</label>
+    <input id="startTime" type="time">
+  </div>
+  <div>
+    <label>Heure de retour prévue au dépôt</label>
+    <input id="plannedEnd" type="time">
+  </div>
+</div>
+
+<label>Heure de retour réelle</label>
+<input id="actualEnd" type="time">
+<small>À renseigner à la fin de la mission pour calculer un éventuel dépassement.</small>
+
+<div id="scheduleStatus" class="status">
+  Renseigne les horaires de la mission.
+</div>
+</section>
+
 <section class="card"><h2>2. Tarif transport</h2><label>Volume</label><select id="volume"><option value="0">Choisir</option><option value="60">Jusqu'à 2 m³ – 60 €</option><option value="80">Plus de 2 à 4 m³ – 80 €</option><option value="110">Plus de 4 à 6 m³ – 110 €</option><option value="150">Plus de 6 à 9 m³ – 150 €</option><option value="190">Plus de 9 à 11,5 m³ – 190 €</option></select><small>20 km aller-retour inclus. Barème provisoire à ajuster.</small></section>
 <section class="card"><h2>3. Main-d'œuvre et suppléments</h2><div class="grid"><div><label>Équipe</label><select id="people"><option value="0">Aucune</option><option value="1">1 personne – 25 €/h</option><option value="2">2 personnes – 40 €/h</option></select></div><div><label>Durée (heures)</label><input id="hours" type="number" min="0" step=".5" value="0"></div></div> <label>Nombre d'objets à monter</label>
 <input id="objets" type="number" min="0" value="0">
