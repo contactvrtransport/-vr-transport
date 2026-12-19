@@ -26,13 +26,14 @@
     <input id="startTime" type="time">
   </div>
   <div>
-    <label>Heure de retour prévue au dépôt</label>
+    <label>Heure de fin prévue de mission</label>
     <input id="plannedEnd" type="time">
   </div>
+  <div>
+    <label>Heure de fin réelle de mission</label>
+    <input id="actualEnd" type="time">
+  </div>
 </div>
-
-<label>Heure de retour réelle</label>
-<input id="actualEnd" type="time">
 <small>À renseigner à la fin de la mission pour calculer un éventuel dépassement.</small>
 
 <div id="scheduleStatus" class="status">
@@ -49,7 +50,7 @@
 <label>Ascenseur</label>
 <select id="ascenseur">
 <option value="non">Sans ascenseur</option>
-<option value="oui">Avec ascenseur</option>
+<option value="oui">Avec ascenseur</option> 
 </select><label>Supplément (€)</label><input id="extra" type="number" min="0" value="0"><label>Observations</label><textarea id="notes" placeholder="Manutention, étage, attente…"></textarea></section>
 <section class="card total"><b>ESTIMATION DU DEVIS</b><div class="amount" id="total">— €</div><div class="breakdown" id="details">Choisis un volume.</div></section>
 <section class="card"><button class="primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button class="secondary" onclick="resetForm()">Nouveau devis</button><p class="hint">Kilomètres au-delà de 20 km A/R : 0,90 €/km de 21 à 30 km ; 0,80 €/km de 31 à 100 km ; 0,70 €/km au-delà de 100 km. Tarification progressive. Minimum 30 €.</p></section></main>
@@ -204,6 +205,50 @@ total = await getRoute([...coords, depot]);
 
   
 
+// CALCUL DU TEMPS DE MISSION ET DU DEPASSEMENT
+function calcSchedule() {
+  const debut = $('startTime').value;
+  const finPrevue = $('plannedEnd').value;
+  const finReelle = $('actualEnd').value;
+
+  if (!debut || !finPrevue) {
+    status('scheduleStatus', 'Renseigne le départ et le retour prévus.');
+    return 0;
+  }
+
+  function minutes(time) {
+    const [h, m] = time.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  let dureePrevue = minutes(finPrevue) - minutes(debut);
+  if (dureePrevue < 0) dureePrevue += 1440;
+
+  let message = 'Durée prévue : ' +
+    Math.floor(dureePrevue / 60) + ' h ' +
+    (dureePrevue % 60) + ' min.';
+
+  let supplement = 0;
+
+  if (finReelle) {
+    let dureeReelle = minutes(finReelle) - minutes(debut);
+    if (dureeReelle < 0) dureeReelle += 1440;
+
+    let depassement = Math.max(0, dureeReelle - dureePrevue - 10);
+    supplement = Math.ceil(depassement / 15) * 7.5;
+
+    message += supplement > 0
+      ? ' Dépassement facturable : ' + Math.ceil(depassement / 15) * 15 +
+        ' min, soit ' + eur(supplement) + '.'
+      : ' Aucun dépassement facturable.';
+  } else {
+    message += ' Renseigne le retour réel en fin de mission.';
+  }
+
+  status('scheduleStatus', message, 'ok');
+  return supplement;
+}
+
 // AFFICHAGE DES PRIX
 function eur(n) {
   return n.toLocaleString('fr-FR', {
@@ -242,7 +287,7 @@ function calc() {
   let p = +$('people').value;
   let h = Math.max(0, +$('hours').value || 0);
   let x = Math.max(0, +$('extra').value || 0);
-
+let attente = calcSchedule();
   if (!b) {
     $('total').textContent = '— €';
     $('details').textContent = 'Choisis un volume.';
@@ -259,7 +304,7 @@ let kc = tranche1 + tranche2 + tranche3;
 
   let t = Math.max(
     30,
-    b + kc + lab + x + supplementObjets + supplementEtage
+    b + kc + lab + x + supplementObjets + supplementEtage + attente
   );
 
   $('total').textContent = eur(t);
@@ -270,7 +315,8 @@ let kc = tranche1 + tranche2 + tranche3;
     ' | Main-d’œuvre : ' + eur(lab) +
     ' | Supplément libre : ' + eur(x) +
     ' | Objets : ' + eur(supplementObjets) +
-    ' | Étages : ' + eur(supplementEtage);
+    ' | Étages : ' + eur(supplementEtage) +
+' | Dépassement horaire : ' + eur(attente);
 }
 
 // NOUVEAU DEVIS
@@ -279,6 +325,10 @@ function resetForm() {
     $(id).value = '';
   });
 $('stops').innerHTML = '';
+  $('startTime').value = '';
+$('plannedEnd').value = '';
+$('actualEnd').value = '';
+status('scheduleStatus', 'Renseigne les horaires de la mission.');
 $('returnMode').value = 'return';
   $('volume').value = '0';
   $('km').value = '20';
@@ -318,6 +368,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'volume','km','people','hours','extra',
     'objets','etages','ascenseur'
   ].forEach(id => {
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });  ['startTime','plannedEnd','actualEnd'].forEach(id => {
     $(id).addEventListener('input', calc);
     $(id).addEventListener('change', calc);
   });
