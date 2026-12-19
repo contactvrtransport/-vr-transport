@@ -4,7 +4,10 @@
 </style></head><body>
 <header><div class="logo">VR <span>TRANSPORT</span></div><p>Transport & livraison – Calculateur de devis</p><p class="phone"><b>06 36 43 85 81</b></p><p>Contact.vrtransport@gmail.com</p></header><main>
 <section class="card no-print" id="apiCard"><h2>Connexion OpenRouteService</h2><label>Clé API personnelle</label><input id="key" type="password" placeholder="Colle ta clé API ici"><small>La clé est enregistrée dans le navigateur de cette tablette. Ne partage pas un fichier contenant ta clé.</small><button class="primary" onclick="saveKey()">Enregistrer la clé</button><div id="apiStatus" class="status">Clé non renseignée.</div></section>
-<section class="card"><h2>1. Client et trajet</h2><label>Nom du client / société</label><input id="client" placeholder="Nom du client"><div class="grid"><div><label>Téléphone client</label><input id="phone" placeholder="Téléphone"></div><div><label>Date</label><input id="date" type="date"></div></div><label>Adresse de départ</label><input id="from" placeholder="Adresse, code postal, ville"><label>Adresse d'arrivée</label><input id="to" placeholder="Adresse, code postal, ville"> <label>Arrêts intermédiaires</label>
+<section class="card"><h2>1. Client et trajet</h2><label>Nom du client / société</label><input id="client" placeholder="Nom du client"><div class="grid"><div><label>Téléphone client</label><input id="phone" placeholder="Téléphone"></div><div><label>Date</label><input id="date" type="date"></div></div> <label style="display:flex;align-items:center;gap:8px">
+  <input type="checkbox" id="useDepot" checked style="width:auto">
+  Départ depuis le dépôt
+</label><label>Adresse de départ</label><input id="from" placeholder="Adresse, code postal, ville"><label>Adresse d'arrivée</label><input id="to" placeholder="Adresse, code postal, ville"> <label>Arrêts intermédiaires</label>
 <div id="stops"></div>
 <button class="secondary no-print" onclick="addStop()">+ Ajouter un arrêt</button>
 
@@ -105,11 +108,17 @@ async function routeCalc() {
     return;
   }
 
-  $('from').value = ADRESSE_DEPOT;
+    let a = $('from').value.trim();
+
+  if (!a) {
+    status('routeStatus', 'Renseigne l’adresse de départ.', 'err');
+    return;
+  }
+
   status('routeStatus', 'Calcul du trajet avec les arrêts…');
 
   try {
-    let addresses = [ADRESSE_DEPOT, ...stops, b];
+    let addresses = [a, ...stops, b];
 
     let coords = await Promise.all(
       addresses.map(addr => geo(addr, k))
@@ -138,7 +147,8 @@ async function routeCalc() {
     let total = aller;
 
     if ($('returnMode').value === 'return') {
-      total = await getRoute([...coords, coords[0]]);
+      let depot = await geo(ADRESSE_DEPOT, k);
+total = await getRoute([...coords, depot]);
     }
 
     let kmAller = aller.distance / 1000;
@@ -178,6 +188,16 @@ function eur(n) {
   }) + ' €';
 }
 const ADRESSE_DEPOT = "12 rue de l'Égalité, 60550 Verneuil-en-Halatte, France";
+  // GESTION DU DEPART
+function toggleDepot() {
+  if ($('useDepot').checked) {
+    $('from').value = ADRESSE_DEPOT;
+    $('from').readOnly = true;
+  } else {
+    $('from').value = '';
+    $('from').readOnly = false;
+  }
+}
 // CALCULATEUR DE DEVIS
 function calc() {
   let nbObj = Math.max(0, +$('objets').value || 0);
@@ -246,7 +266,8 @@ $('returnMode').value = 'return';
   $('ascenseur').value = 'non';
 
   $('date').value = new Date().toISOString().slice(0,10);
-  $('from').value = ADRESSE_DEPOT;
+  $('useDepot').checked = true;
+toggleDepot();
   $('duration').textContent = 'Le temps de trajet s’affichera après calcul.';
 
   status('routeStatus', 'Saisis les deux adresses.');
@@ -277,7 +298,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $(id).addEventListener('change', calc);
   });
   $('date').value = new Date().toISOString().slice(0,10);
-$('from').value = ADRESSE_DEPOT;
+$('useDepot').addEventListener('change', toggleDepot);
+toggleDepot();
   calc();
 });
 </script>
