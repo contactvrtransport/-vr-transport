@@ -112,6 +112,7 @@
     <p><b>Client :</b> <span id="devisClientNom">À renseigner</span></p>
     <p><b>Téléphone client :</b> <span id="devisClientPhone">À renseigner</span></p>
     <p><b>Date :</b> <span id="devisDate"></span></p>
+    <p><b>Numéro de devis :</b> <span id="numeroDevis"></span></p>
     <p><b>Départ :</b> <span id="devisDepart">À renseigner</span></p>
     <p><b>Arrivée :</b> <span id="devisArrivee">À renseigner</span></p>
     <p><b>Arrêts intermédiaires :</b>
@@ -361,7 +362,18 @@ function toggleDepot() {
     $('from').readOnly = false;
   }
 }
+// NUMÉROTATION AUTOMATIQUE DES DEVIS
+function nouveauNumeroDevis() {
+  let compteur = Number(localStorage.getItem('vr_numero_devis') || 0);
+  compteur++;
 
+  localStorage.setItem('vr_numero_devis', compteur);
+
+  let annee = new Date().getFullYear();
+
+  $('numeroDevis').textContent =
+    'VR-' + annee + '-' + String(compteur).padStart(3, '0');
+}
 function updateDevis() {
   $('devisClientNom').textContent =
     $('client').value || 'À renseigner';
@@ -465,6 +477,7 @@ $('returnMode').value = 'return';
   $('ascenseur').value = 'non';
 
   $('date').value = new Date().toISOString().slice(0,10);
+  nouveauNumeroDevis();
   $('useDepot').checked = true;
 toggleDepot();
   $('duration').textContent = 'Le temps de trajet s’affichera après calcul.';
@@ -500,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $(id).addEventListener('change', calc);
   });
   $('date').value = new Date().toISOString().slice(0,10);
+  nouveauNumeroDevis();
 $('useDepot').addEventListener('change', toggleDepot);
 toggleDepot();
   ['client','phone','date','from','to','notes'].forEach(id => {
