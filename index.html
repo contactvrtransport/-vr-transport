@@ -52,8 +52,51 @@
 <option value="non">Sans ascenseur</option>
 <option value="oui">Avec ascenseur</option> 
 </select><label>Supplément (€)</label><input id="extra" type="number" min="0" value="0"><label>Observations</label><textarea id="notes" placeholder="Manutention, étage, attente…"></textarea></section>
-<section class="card total"><b>ESTIMATION DU DEVIS</b><div class="amount" id="total">— €</div><div class="breakdown" id="details">Choisis un volume.</div></section>
-<section class="card"><button class="primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button class="secondary" onclick="resetForm()">Nouveau devis</button><p class="hint">Kilomètres au-delà de 20 km A/R : 0,90 €/km de 21 à 30 km ; 0,80 €/km de 31 à 100 km ; 0,70 €/km au-delà de 100 km. Tarification progressive. Minimum 30 €.</p></section></main>
+
+<section class="card total" id="devisClient">
+  <div style="text-align:center;margin-bottom:18px">
+    <div class="logo">VR <span>TRANSPORT</span></div>
+    <h2 style="border:0;color:white;margin-top:15px">
+      DEVIS DE TRANSPORT ET LIVRAISON
+    </h2>
+    <p>06 36 43 85 81</p>
+    <p>Contact.vrtransport@gmail.com</p>
+  </div>
+
+  <hr>
+
+  <h3>RÉCAPITULATIF DU DEVIS</h3>
+
+  <div style="text-align:left;line-height:1.8">
+    <p><b>Client :</b> <span id="devisClientNom">À renseigner</span></p>
+    <p><b>Date :</b> <span id="devisDate"></span></p>
+    <p><b>Départ :</b> <span id="devisDepart">À renseigner</span></p>
+    <p><b>Arrivée :</b> <span id="devisArrivee">À renseigner</span></p>
+  </div>
+
+  <hr>
+
+  <b>MONTANT ESTIMÉ DU DEVIS</b>
+  <div class="amount" id="total">— €</div>
+
+  <div class="breakdown" id="details">
+    Choisis un volume.
+  </div>
+
+  <hr>
+
+  <p style="text-align:left">
+    <b>Observations :</b><br>
+    <span id="devisNotes">Aucune observation</span>
+  </p>
+
+  <p style="font-size:12px">
+    Devis estimatif établi par VR Transport.
+    Sous réserve de validation des prestations.
+  </p>
+</section>
+
+  <section class="card"><button class="primary" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button class="secondary" onclick="resetForm()">Nouveau devis</button><p class="hint">Kilomètres au-delà de 20 km A/R : 0,90 €/km de 21 à 30 km ; 0,80 €/km de 31 à 100 km ; 0,70 €/km au-delà de 100 km. Tarification progressive. Minimum 30 €.</p></section></main>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -267,8 +310,29 @@ function toggleDepot() {
     $('from').readOnly = false;
   }
 }
-// CALCULATEUR DE DEVIS
+
+function updateDevis() {
+  $('devisClientNom').textContent =
+    $('client').value || 'À renseigner';
+
+  $('devisDate').textContent =
+    $('date').value
+      ? new Date($('date').value + 'T12:00:00').toLocaleDateString('fr-FR')
+      : '';
+
+  $('devisDepart').textContent =
+    $('from').value || 'À renseigner';
+
+  $('devisArrivee').textContent =
+    $('to').value || 'À renseigner';
+
+  $('devisNotes').textContent =
+    $('notes').value || 'Aucune observation';
+}
+
+  // CALCULATEUR DE DEVIS
 function calc() {
+    updateDevis();
   let nbObj = Math.max(0, +$('objets').value || 0);
   let etages = Math.max(0, +$('etages').value || 0);
 
@@ -377,6 +441,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('date').value = new Date().toISOString().slice(0,10);
 $('useDepot').addEventListener('change', toggleDepot);
 toggleDepot();
+  ['client','date','from','to','notes'].forEach(id => {
+  $(id).addEventListener('input', updateDevis);
+  $(id).addEventListener('change', updateDevis);
+});
   calc();
 });
 </script>
