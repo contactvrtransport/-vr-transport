@@ -110,6 +110,7 @@
 
   <div style="text-align:left;line-height:1.8">
     <p><b>Client :</b> <span id="devisClientNom">À renseigner</span></p>
+    <p><b>Téléphone client :</b> <span id="devisClientPhone">À renseigner</span></p>
     <p><b>Date :</b> <span id="devisDate"></span></p>
     <p><b>Départ :</b> <span id="devisDepart">À renseigner</span></p>
     <p><b>Arrivée :</b> <span id="devisArrivee">À renseigner</span></p>
@@ -355,7 +356,8 @@ function toggleDepot() {
 function updateDevis() {
   $('devisClientNom').textContent =
     $('client').value || 'À renseigner';
-
+  $('devisClientPhone').textContent =
+    $('phone').value || 'À renseigner';
   $('devisDate').textContent =
     $('date').value
       ? new Date($('date').value + 'T12:00:00').toLocaleDateString('fr-FR')
@@ -482,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('date').value = new Date().toISOString().slice(0,10);
 $('useDepot').addEventListener('change', toggleDepot);
 toggleDepot();
-  ['client','date','from','to','notes'].forEach(id => {
+  ['client','phone','date','from','to','notes'].forEach(id => {
   $(id).addEventListener('input', updateDevis);
   $(id).addEventListener('change', updateDevis);
 });
