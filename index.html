@@ -114,6 +114,8 @@
     <p><b>Date :</b> <span id="devisDate"></span></p>
     <p><b>Départ :</b> <span id="devisDepart">À renseigner</span></p>
     <p><b>Arrivée :</b> <span id="devisArrivee">À renseigner</span></p>
+    <p><b>Arrêts intermédiaires :</b>
+<span id="devisEtapes">Aucun</span></p>
   </div>
 
   <hr>
@@ -192,7 +194,14 @@ function addStop() {
       placeholder="Adresse de l'arrêt intermédiaire"
       style="margin-top:8px">
   `;
+
   $('stops').appendChild(div);
+
+  const champ = div.querySelector('.stopAddress');
+  champ.addEventListener('input', updateDevis);
+  champ.addEventListener('change', updateDevis);
+
+  updateDevis();
 }
 // CALCUL DU TRAJET
 
@@ -356,8 +365,10 @@ function toggleDepot() {
 function updateDevis() {
   $('devisClientNom').textContent =
     $('client').value || 'À renseigner';
+
   $('devisClientPhone').textContent =
     $('phone').value || 'À renseigner';
+
   $('devisDate').textContent =
     $('date').value
       ? new Date($('date').value + 'T12:00:00').toLocaleDateString('fr-FR')
@@ -368,6 +379,13 @@ function updateDevis() {
 
   $('devisArrivee').textContent =
     $('to').value || 'À renseigner';
+
+  const etapes = [...document.querySelectorAll('.stopAddress')]
+    .map(el => el.value.trim())
+    .filter(Boolean);
+
+  $('devisEtapes').textContent =
+    etapes.length ? etapes.join(' → ') : 'Aucun';
 
   $('devisNotes').textContent =
     $('notes').value || 'Aucune observation';
