@@ -504,14 +504,16 @@ let kc = prestation === 'debarassage'
 
   $('total').textContent = eur(t);
 
-  $('details').textContent =
+$('details').textContent =
     'Transport : ' + eur(b) +
+    ' | Débarras : ' + eur(d) +
+    ' | Déchetterie : ' + eur(dechetterie) +
     ' | Distance : ' + eur(kc) +
     ' | Main-d’œuvre : ' + eur(lab) +
     ' | Supplément libre : ' + eur(x) +
     ' | Objets : ' + eur(supplementObjets) +
     ' | Étages : ' + eur(supplementEtage) +
-' | Dépassement horaire : ' + eur(attente);
+    ' | Dépassement horaire : ' + eur(attente);
 }
 
 // NOUVEAU DEVIS
