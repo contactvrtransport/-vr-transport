@@ -81,7 +81,14 @@
   Renseigne les horaires de la mission.
 </div>
 </section>
-
+<section class="card">
+  <h2>Type de prestation</h2>
+  <select id="prestation">
+    <option value="transport">Transport / Livraison</option>
+    <option value="debarassage">Débarras</option>
+    <option value="mixte">Transport + Débarras</option>
+  </select>
+</section>
 <section class="card"><h2>2. Tarif transport</h2><label>Volume</label><select id="volume"><option value="0">Choisir</option><option value="60">Jusqu'à 2 m³ – 60 €</option><option value="80">Plus de 2 à 4 m³ – 80 €</option><option value="110">Plus de 4 à 6 m³ – 110 €</option><option value="150">Plus de 6 à 9 m³ – 150 €</option><option value="190">Plus de 9 à 11,5 m³ – 190 €</option></select><small>20 km aller-retour inclus. Barème provisoire à ajuster.</small></section>
 <section class="card"><h2>3. Main-d'œuvre et suppléments</h2><div class="grid"><div><label>Équipe</label><select id="people"><option value="0">Aucune</option><option value="1">1 personne – 25 €/h</option><option value="2">2 personnes – 40 €/h</option></select></div><div><label>Durée (heures)</label><input id="hours" type="number" min="0" step=".5" value="0"></div></div> <label>Nombre d'objets à monter</label>
 <input id="objets" type="number" min="0" value="0">
