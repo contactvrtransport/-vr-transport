@@ -519,6 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
 $('useDepot').addEventListener('change', toggleDepot);
 toggleDepot();
+ localStorage.setItem('vr_numero_devis', '0');
   afficherNumeroProvisoire();
   ['client','phone','date','from','to','notes'].forEach(id => {
   $(id).addEventListener('input', updateDevis);
