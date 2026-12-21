@@ -528,6 +528,9 @@ $('actualEnd').value = '';
 status('scheduleStatus', 'Renseigne les horaires de la mission.');
 $('returnMode').value = 'return';
   $('volume').value = '0';
+  $('prestation').value = 'transport';
+$('debarVolume').value = '0';
+$('dechetterie').value = '0';
   $('km').value = '20';
   $('people').value = '0';
   $('hours').value = '0';
@@ -562,10 +565,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // RECALCUL AUTOMATIQUE
-  [
-    'volume','km','people','hours','extra',
-    'objets','etages','ascenseur'
-  ].forEach(id => {
+ [
+  'prestation','volume','debarVolume','dechetterie',
+  'km','people','hours','extra',
+  'objets','etages','ascenseur'
+].forEach(id => {
     $(id).addEventListener('input', calc);
     $(id).addEventListener('change', calc);
   });  ['startTime','plannedEnd','actualEnd'].forEach(id => {
