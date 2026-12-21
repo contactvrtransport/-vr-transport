@@ -447,8 +447,22 @@ function calc() {
 
   let supplementEtage =
     etages * ($('ascenseur').value === 'oui' ? 2.5 : 5);
+let prestation = $('prestation').value;
 
-  let b = +$('volume').value;
+let b = prestation === 'debarassage'
+  ? 0
+  : +$('volume').value;
+
+let d = prestation === 'transport'
+  ? 0
+  : +$('debarVolume').value;
+
+let dechetterie = prestation === 'transport'
+  ? 0
+  : Math.max(0, +$('dechetterie').value || 0);
+
+let surDevis = d === -1;
+  
   let k = Math.max(0, +$('km').value || 0);
   let p = +$('people').value;
   let h = Math.max(0, +$('hours').value || 0);
