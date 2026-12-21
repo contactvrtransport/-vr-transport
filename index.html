@@ -468,11 +468,23 @@ let surDevis = d === -1;
   let h = Math.max(0, +$('hours').value || 0);
   let x = Math.max(0, +$('extra').value || 0);
 let attente = calcSchedule();
-  if (!b) {
-    $('total').textContent = '— €';
-    $('details').textContent = 'Choisis un volume.';
-    return;  }
-  
+  if (surDevis) {
+  $('total').textContent = 'SUR DEVIS';
+  $('details').textContent =
+    'Débarras de plus de 11,5 m³ : devis personnalisé.';
+  return;
+}
+
+if (
+  (prestation === 'transport' && !b) ||
+  (prestation === 'debarassage' && !d) ||
+  (prestation === 'mixte' && (!b || !d))
+) {
+  $('total').textContent = '— €';
+  $('details').textContent =
+    'Choisis le volume correspondant à la prestation.';
+  return;
+}
 
  
 let tranche1 = Math.min(Math.max(k - 20, 0), 10) * 0.90;
