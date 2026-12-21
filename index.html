@@ -490,14 +490,17 @@ if (
 let tranche1 = Math.min(Math.max(k - 20, 0), 10) * 0.90;
 let tranche2 = Math.min(Math.max(k - 30, 0), 70) * 0.80;
 let tranche3 = Math.max(k - 100, 0) * 0.70;
-let kc = tranche1 + tranche2 + tranche3;
+let kc = prestation === 'debarassage'
+  ? 0
+  : tranche1 + tranche2 + tranche3;
 
   let lab = (p === 1 ? 25 : p === 2 ? 40 : 0) * h;
 
   let t = Math.max(
-    30,
-    b + kc + lab + x + supplementObjets + supplementEtage + attente
-  );
+  30,
+  b + d + dechetterie + kc + lab +
+  x + supplementObjets + supplementEtage + attente
+);
 
   $('total').textContent = eur(t);
 
