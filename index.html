@@ -363,7 +363,10 @@ function toggleDepot() {
   }
 }
 // NUMÉROTATION AUTOMATIQUE DES DEVIS
-function nouveauNumeroDevis() {
+function afficherNumeroProvisoire() {
+  $('numeroDevis').textContent = 'En attente de création';
+}
+  function nouveauNumeroDevis() {
   let compteur = Number(localStorage.getItem('vr_numero_devis') || 0);
   compteur++;
 
@@ -513,9 +516,10 @@ document.addEventListener('DOMContentLoaded', () => {
     $(id).addEventListener('change', calc);
   });
   $('date').value = new Date().toISOString().slice(0,10);
-  nouveauNumeroDevis();
+  
 $('useDepot').addEventListener('change', toggleDepot);
 toggleDepot();
+  afficherNumeroProvisoire();
   ['client','phone','date','from','to','notes'].forEach(id => {
   $(id).addEventListener('input', updateDevis);
   $(id).addEventListener('change', updateDevis);
