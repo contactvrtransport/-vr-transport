@@ -402,6 +402,15 @@ function afficherNumeroProvisoire() {
   $('numeroDevis').textContent =
     'VR-' + annee + '-' + String(compteur).padStart(3, '0');
 }
+  function afficherPrestation() {
+  const prestation = $('prestation').value;
+
+  $('debarCard').style.display =
+    prestation === 'transport' ? 'none' : 'block';
+
+  $('volume').parentElement.style.display =
+    prestation === 'debarassage' ? 'none' : 'block';
+}
 function updateDevis() {
   $('devisClientNom').textContent =
     $('client').value || 'À renseigner';
@@ -528,6 +537,7 @@ status('scheduleStatus', 'Renseigne les horaires de la mission.');
 $('returnMode').value = 'return';
   $('volume').value = '0';
   $('prestation').value = 'transport';
+  afficherPrestation();
 $('debarVolume').value = '0';
 $('dechetterie').value = '0';
   $('km').value = '20';
@@ -576,9 +586,13 @@ document.addEventListener('DOMContentLoaded', () => {
     $(id).addEventListener('change', calc);
   });
   $('date').value = new Date().toISOString().slice(0,10);
-  
+  $('prestation').addEventListener('change', () => {
+  afficherPrestation();
+  calc();
+});
 $('useDepot').addEventListener('change', toggleDepot);
 toggleDepot();
+  afficherPrestation();
   afficherNumeroProvisoire();
   ['client','phone','date','from','to','notes'].forEach(id => {
   $(id).addEventListener('input', updateDevis);
