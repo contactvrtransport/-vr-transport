@@ -564,7 +564,31 @@ if (attente > 0) lignes.push('Dépassement horaire : ' + eur(attente));
 
 $('details').textContent = lignes.join(' | ');
 }
+// HISTORIQUE DES DEVIS
+function enregistrerHistorique() {
+  let historique = JSON.parse(
+    localStorage.getItem('vr_historique') || '[]'
+  );
 
+  const devis = {
+    numero: $('numeroDevis').textContent,
+    client: $('client').value,
+    date: $('date').value,
+    depart: $('from').value,
+    arrivee: $('to').value,
+    prestation: $('devisPrestation').textContent,
+    total: $('total').textContent,
+    details: $('details').textContent
+  };
+
+  if (devis.numero === 'En attente de création') return;
+
+  historique.unshift(devis);
+  localStorage.setItem(
+    'vr_historique',
+    JSON.stringify(historique)
+  );
+}
 // NOUVEAU DEVIS
 function resetForm() {
   ['client','phone','from','to','one','notes'].forEach(id => {
