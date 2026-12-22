@@ -138,6 +138,7 @@
     <p><b>Téléphone client :</b> <span id="devisClientPhone">À renseigner</span></p>
     <p><b>Date :</b> <span id="devisDate"></span></p>
     <p><b>Numéro de devis :</b> <span id="numeroDevis"></span></p>
+    <p><b>Prestation :</b> <span id="devisPrestation"></span></p>
     <p><b>Départ :</b> <span id="devisDepart">À renseigner</span></p>
     <p><b>Arrivée :</b> <span id="devisArrivee">À renseigner</span></p>
     <p><b>Arrêts intermédiaires :</b>
@@ -418,6 +419,10 @@ $('devisTitre').textContent =
   prestation === 'transport' ? 'DEVIS DE TRANSPORT ET LIVRAISON' :
   prestation === 'debarassage' ? 'DEVIS DE DÉBARRAS' :
   'DEVIS DE TRANSPORT ET DÉBARRAS';
+  $('devisPrestation').textContent =
+  prestation === 'transport' ? 'Transport / Livraison' :
+  prestation === 'debarassage' ? 'Débarras' :
+  'Transport + Débarras';
   $('devisClientNom').textContent =
     $('client').value || 'À renseigner';
 
