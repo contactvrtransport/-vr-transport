@@ -412,6 +412,12 @@ function afficherNumeroProvisoire() {
     prestation === 'debarassage' ? 'none' : 'block';
 }
 function updateDevis() {
+  const prestation = $('prestation').value;
+
+$('devisTitre').textContent =
+  prestation === 'transport' ? 'DEVIS DE TRANSPORT ET LIVRAISON' :
+  prestation === 'debarassage' ? 'DEVIS DE DÉBARRAS' :
+  'DEVIS DE TRANSPORT ET DÉBARRAS';
   $('devisClientNom').textContent =
     $('client').value || 'À renseigner';
 
