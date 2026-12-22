@@ -518,16 +518,19 @@ let kc = prestation === 'debarassage'
 
   $('total').textContent = eur(t);
 
-$('details').textContent =
-    'Transport : ' + eur(b) +
-    ' | Débarras : ' + eur(d) +
-    ' | Déchetterie : ' + eur(dechetterie) +
-    ' | Distance : ' + eur(kc) +
-    ' | Main-d’œuvre : ' + eur(lab) +
-    ' | Supplément libre : ' + eur(x) +
-    ' | Objets : ' + eur(supplementObjets) +
-    ' | Étages : ' + eur(supplementEtage) +
-    ' | Dépassement horaire : ' + eur(attente);
+let lignes = [];
+
+if (b > 0) lignes.push('Transport : ' + eur(b));
+if (d > 0) lignes.push('Débarras : ' + eur(d));
+if (dechetterie > 0) lignes.push('Déchetterie : ' + eur(dechetterie));
+if (kc > 0) lignes.push('Distance : ' + eur(kc));
+if (lab > 0) lignes.push('Main-d’œuvre : ' + eur(lab));
+if (x > 0) lignes.push('Supplément libre : ' + eur(x));
+if (supplementObjets > 0) lignes.push('Objets : ' + eur(supplementObjets));
+if (supplementEtage > 0) lignes.push('Étages : ' + eur(supplementEtage));
+if (attente > 0) lignes.push('Dépassement horaire : ' + eur(attente));
+
+$('details').textContent = lignes.join(' | ');
 }
 
 // NOUVEAU DEVIS
