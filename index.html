@@ -403,14 +403,18 @@ function afficherNumeroProvisoire() {
   $('numeroDevis').textContent = 'En attente de création';
 }
   function nouveauNumeroDevis() {
-  let compteur = Number(localStorage.getItem('vr_numero_devis') || 0);
+  let annee = new Date().getFullYear();
+let anneeSauvee = localStorage.getItem('vr_annee_devis');
+let compteur = anneeSauvee === String(annee)
+  ? Number(localStorage.getItem('vr_numero_devis') || 0)
+  : 0;
   compteur++;
 
   localStorage.setItem('vr_numero_devis', compteur);
 
-  let annee = new Date().getFullYear();
+   localStorage.setItem('vr_annee_devis', String(annee));
 
-  $('numeroDevis').textContent =
+  $('numeroDevis').textContent = 
     'VR-' + annee + '-' + String(compteur).padStart(3, '0');
 }
   function afficherPrestation() {
