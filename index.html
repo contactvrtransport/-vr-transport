@@ -679,6 +679,9 @@ function afficherHistorique() {
       <details>
   <summary>Voir les détails</summary>
   <p>${devis.details || 'Aucun détail disponible'}</p>
+  <button class="primary" onclick="reutiliserDevis(${index})">
+  Réutiliser ce devis
+</button>
 </details>
     </div>
   `).join('');
