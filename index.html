@@ -589,6 +589,31 @@ function enregistrerHistorique() {
     JSON.stringify(historique)
   );
 }
+ // AFFICHAGE DE L'HISTORIQUE
+function afficherHistorique() {
+  const historique = JSON.parse(
+    localStorage.getItem('vr_historique') || '[]'
+  );
+
+  const liste = $('historiqueListe');
+
+  if (historique.length === 0) {
+    liste.innerHTML = 'Aucun devis enregistré.';
+    return;
+  }
+
+  liste.innerHTML = historique.map(devis => `
+    <div style="border-bottom:1px solid #ccc;padding:12px 0">
+      <b>${devis.numero}</b><br>
+      Client : ${devis.client || 'Non renseigné'}<br>
+      Date : ${devis.date || ''}<br>
+      Prestation : ${devis.prestation || ''}<br>
+      Total : <b>${devis.total || ''}</b><br>
+      Départ : ${devis.depart || ''}<br>
+      Arrivée : ${devis.arrivee || ''}
+    </div>
+  `).join('');
+} 
 // NOUVEAU DEVIS
 function resetForm() {
   enregistrerHistorique();
@@ -664,7 +689,8 @@ toggleDepot();
   $(id).addEventListener('input', updateDevis);
   $(id).addEventListener('change', updateDevis);
 });
-  calc();
+    calc();
+  afficherHistorique();
 });
 </script>
 </body>
