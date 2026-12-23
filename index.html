@@ -611,6 +611,10 @@ function afficherHistorique() {
       Total : <b>${devis.total || ''}</b><br>
       Départ : ${devis.depart || ''}<br>
       Arrivée : ${devis.arrivee || ''}
+      <details>
+  <summary>Voir les détails</summary>
+  <p>${devis.details || 'Aucun détail disponible'}</p>
+</details>
     </div>
   `).join('');
 } 
