@@ -667,7 +667,7 @@ function afficherHistorique() {
     return;
   }
 
-  liste.innerHTML = historique.map(devis => `
+  liste.innerHTML = historique.map((devis, index) => `
     <div style="border-bottom:1px solid #ccc;padding:12px 0">
       <b>${devis.numero}</b><br>
       Client : ${devis.client || 'Non renseigné'}<br>
