@@ -591,6 +591,7 @@ function enregistrerHistorique() {
 }
 // NOUVEAU DEVIS
 function resetForm() {
+  enregistrerHistorique();
   ['client','phone','from','to','one','notes'].forEach(id => {
     $(id).value = '';
   });
