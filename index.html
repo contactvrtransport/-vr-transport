@@ -608,6 +608,52 @@ function enregistrerHistorique() {
     JSON.stringify(historique)
   );
 }
+  // REUTILISER UN ANCIEN DEVIS
+function reutiliserDevis(index) {
+  const historique = JSON.parse(
+    localStorage.getItem('vr_historique') || '[]'
+  );
+
+  const devis = historique[index];
+  if (!devis) return;
+
+  $('client').value = devis.client || '';
+  $('phone').value = devis.phone || '';
+  $('date').value = devis.date || '';
+  $('from').value = devis.depart || '';
+  $('to').value = devis.arrivee || '';
+  $('returnMode').value = devis.returnMode || 'return';
+  $('useDepot').checked = !!devis.useDepot;
+  $('from').readOnly = !!devis.useDepot;
+  $('one').value = devis.one || '';
+  $('km').value = devis.km || '20';
+  $('startTime').value = devis.startTime || '';
+  $('plannedEnd').value = devis.plannedEnd || '';
+  $('actualEnd').value = devis.actualEnd || '';
+  $('prestation').value = devis.prestation || 'transport';
+  $('volume').value = devis.volume || '0';
+  $('debarVolume').value = devis.debarVolume || '0';
+  $('dechetterie').value = devis.dechetterie || '0';
+  $('people').value = devis.people || '0';
+  $('hours').value = devis.hours || '0';
+  $('objets').value = devis.objets || '0';
+  $('etages').value = devis.etages || '0';
+  $('ascenseur').value = devis.ascenseur || 'non';
+  $('extra').value = devis.extra || '0';
+  $('notes').value = devis.notes || '';
+
+  $('stops').innerHTML = '';
+  (devis.stops || []).forEach(adresse => {
+    addStop();
+    const champs = document.querySelectorAll('.stopAddress');
+    champs[champs.length - 1].value = adresse;
+  });
+
+  afficherPrestation();
+  updateDevis();
+  calc();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
  // AFFICHAGE DE L'HISTORIQUE
 function afficherHistorique() {
   const historique = JSON.parse(
