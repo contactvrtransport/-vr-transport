@@ -571,15 +571,34 @@ function enregistrerHistorique() {
   );
 
   const devis = {
-    numero: $('numeroDevis').textContent,
-    client: $('client').value,
-    date: $('date').value,
-    depart: $('from').value,
-    arrivee: $('to').value,
-    prestation: $('devisPrestation').textContent,
-    total: $('total').textContent,
-    details: $('details').textContent
-  };
+  numero: $('numeroDevis').textContent,
+  client: $('client').value,
+  phone: $('phone').value,
+  date: $('date').value,
+  depart: $('from').value,
+  arrivee: $('to').value,
+  stops: [...document.querySelectorAll('.stopAddress')].map(el => el.value),
+  returnMode: $('returnMode').value,
+  useDepot: $('useDepot').checked,
+  one: $('one').value,
+  km: $('km').value,
+  startTime: $('startTime').value,
+  plannedEnd: $('plannedEnd').value,
+  actualEnd: $('actualEnd').value,
+  prestation: $('prestation').value,
+  volume: $('volume').value,
+  debarVolume: $('debarVolume').value,
+  dechetterie: $('dechetterie').value,
+  people: $('people').value,
+  hours: $('hours').value,
+  objets: $('objets').value,
+  etages: $('etages').value,
+  ascenseur: $('ascenseur').value,
+  extra: $('extra').value,
+  notes: $('notes').value,
+  total: $('total').textContent,
+  details: $('details').textContent
+};
 
   if (devis.numero === 'En attente de création') return;
 
