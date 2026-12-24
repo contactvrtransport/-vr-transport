@@ -697,6 +697,7 @@ function afficherHistorique() {
 // NOUVEAU DEVIS
 function resetForm() {
   enregistrerHistorique();
+  afficherHistorique();
   ['client','phone','from','to','one','notes'].forEach(id => {
     $(id).value = '';
   });
