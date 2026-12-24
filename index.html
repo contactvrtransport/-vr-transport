@@ -602,6 +602,13 @@ function enregistrerHistorique() {
 
   if (devis.numero === 'En attente de création') return;
 
+if (
+  !devis.client.trim() &&
+  !devis.phone.trim() &&
+  !devis.arrivee.trim() &&
+  !devis.notes.trim()
+) return;
+
   historique.unshift(devis);
   localStorage.setItem(
     'vr_historique',
@@ -650,6 +657,7 @@ function reutiliserDevis(index) {
   });
 
   afficherPrestation();
+  nouveauNumeroDevis();
   updateDevis();
   calc();
   window.scrollTo({top: 0, behavior: 'smooth'});
