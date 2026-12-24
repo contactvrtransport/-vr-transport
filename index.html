@@ -662,6 +662,23 @@ function reutiliserDevis(index) {
   calc();
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
+  // SUPPRIMER UN DEVIS DE L'HISTORIQUE
+function supprimerDevis(index) {
+  if (!confirm('Veux-tu vraiment supprimer ce devis ?')) return;
+
+  let historique = JSON.parse(
+    localStorage.getItem('vr_historique') || '[]'
+  );
+
+  historique.splice(index, 1);
+
+  localStorage.setItem(
+    'vr_historique',
+    JSON.stringify(historique)
+  );
+
+  afficherHistorique();
+}
  // AFFICHAGE DE L'HISTORIQUE
 function afficherHistorique() {
   const historique = JSON.parse(
@@ -689,6 +706,9 @@ function afficherHistorique() {
   <p>${devis.details || 'Aucun détail disponible'}</p>
   <button class="primary" onclick="reutiliserDevis(${index})">
   Réutiliser ce devis
+</button>
+<button class="secondary" onclick="supprimerDevis(${index})">
+  Supprimer ce devis
 </button>
 </details>
     </div>
